@@ -38,25 +38,25 @@ hai() {
   local rc=$?
 
   if [[ $rc -ne 0 ]]; then
-    printf '\033[31mError: %s\033[0m\n' "$(echo "$response" | jq -r '.content // "Unknown error"' 2>/dev/null || echo "$response")"
+    printf '\033[31mError: %s\033[0m\n' "$(printf '%s' "$response" | jq -r '.content // "Unknown error"' 2>/dev/null || echo "$response")"
     return 1
   fi
 
   local type
-  type="$(echo "$response" | jq -r '.type' 2>/dev/null)"
+  type="$(printf '%s' "$response" | jq -r '.type' 2>/dev/null)"
 
   case "$type" in
     text)
-      echo "$response" | jq -r '.content'
+      printf '%s' "$response" | jq -r '.content'
       ;;
     tool_use)
       local tool_name tool_input
-      tool_name="$(echo "$response" | jq -r '.tool.name')"
+      tool_name="$(printf '%s' "$response" | jq -r '.tool.name')"
       tool_input="$(echo "$response" | jq -c '.tool.input')"
       __hai_handle_tool_use "$tool_name" "$tool_input"
       ;;
     error)
-      printf '\033[31m%s\033[0m\n' "$(echo "$response" | jq -r '.content')"
+      printf '\033[31m%s\033[0m\n' "$(printf '%s' "$response" | jq -r '.content')"
       return 1
       ;;
     *)
