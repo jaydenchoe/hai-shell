@@ -5,7 +5,7 @@ __hai_call_copilot() {
 
   local prompt="$1"
   local response
-  response=$(echo "$prompt" | copilot suggest -t shell 2>&1)
+  response=$(copilot -p "$prompt" 2>&1)
 
   local exit_code=$?
   if [[ $exit_code -ne 0 ]]; then
@@ -14,5 +14,9 @@ __hai_call_copilot() {
     return 1
   fi
 
-  jq -cn --arg text "$response" '{ type: "text", content: $text, tool: null }'
+  # Strip trailing usage stats (lines starting with blank line + "Total usage")
+  local clean_response
+  clean_response=$(echo "$response" | sed '/^$/,/^Total session time/d; /^API time/d; /^Total usage/d; /^Total code/d; /^Breakdown/d; /^ *claude-/d; /^ *gpt-/d; /^ *o[0-9]/d')
+
+  jq -cn --arg text "$clean_response" '{ type: "text", content: $text, tool: null }'
 }
