@@ -34,6 +34,11 @@ __hai_detect_backend() {
     return 0
   fi
 
+  if command -v gh >/dev/null 2>&1 && gh auth token >/dev/null 2>&1; then
+    print -r -- "copilot-api"
+    return 0
+  fi
+
   if command -v copilot >/dev/null 2>&1; then
     print -r -- "copilot"
     return 0
@@ -62,6 +67,9 @@ __hai_query() {
       ;;
     openai)
       handler="__hai_call_openai"
+      ;;
+    copilot-api)
+      handler="__hai_call_copilot_api"
       ;;
     copilot)
       handler="__hai_call_copilot"
