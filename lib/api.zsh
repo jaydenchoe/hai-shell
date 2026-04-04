@@ -24,6 +24,11 @@ __hai_detect_backend() {
     return 0
   fi
 
+  if command -v gh >/dev/null 2>&1 && gh auth token >/dev/null 2>&1; then
+    print -r -- "copilot-api"
+    return 0
+  fi
+
   if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
     print -r -- "anthropic"
     return 0
@@ -31,11 +36,6 @@ __hai_detect_backend() {
 
   if [[ -n "${OPENAI_API_KEY:-}" ]]; then
     print -r -- "openai"
-    return 0
-  fi
-
-  if command -v gh >/dev/null 2>&1 && gh auth token >/dev/null 2>&1; then
-    print -r -- "copilot-api"
     return 0
   fi
 
