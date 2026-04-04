@@ -1,0 +1,12 @@
+# hai-shell configuration (~/.config/hai/config.yaml)
+
+# AI backend: anthropic | openai | copilot | ollama
+backend: anthropic
+
+# Model name (leave empty for backend default)
+model: ""
+
+# Default mode: auto | shell
+# auto: auto-classify input (shell command vs natural language)
+# shell: always pass through to shell, use `hai "question"` for AI
+mode: auto
