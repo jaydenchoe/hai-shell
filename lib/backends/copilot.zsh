@@ -14,9 +14,9 @@ __hai_call_copilot() {
     return 1
   fi
 
-  # Strip trailing usage stats (lines starting with blank line + "Total usage")
+  # Strip trailing usage stats block (starts with "Total usage est:")
   local clean_response
-  clean_response=$(echo "$response" | sed '/^$/,/^Total session time/d; /^API time/d; /^Total usage/d; /^Total code/d; /^Breakdown/d; /^ *claude-/d; /^ *gpt-/d; /^ *o[0-9]/d')
+  clean_response=$(echo "$response" | sed '/^Total usage est:/,$ d; /^API time spent:/,$ d')
 
   jq -cn --arg text "$clean_response" '{ type: "text", content: $text, tool: null }'
 }
