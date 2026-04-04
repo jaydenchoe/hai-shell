@@ -1,7 +1,8 @@
 # hai-shell configuration (~/.config/hai/config.yaml)
 
-# AI backend: anthropic | openai | copilot | ollama
-backend: anthropic
+# AI backend: copilot-api | anthropic | openai | copilot | ollama
+# copilot-api: uses gh auth token + gpt-4.1 (free, unlimited)
+backend: copilot-api
 
 # Model name (leave empty for backend default)
 model: ""
