@@ -22,8 +22,13 @@ __hai_init_mode
 __hai_init_prompt
 
 # hai 메인 명령어
-hai() {
+__hai_main() {
   local input="$*"
+
+  if [[ "$input" == "--clear" || "$input" == "-c" ]]; then
+    __hai_history_clear
+    return 0
+  fi
 
   if [[ -z "$input" ]]; then
     echo "Usage: hai \"your question\""
@@ -34,8 +39,12 @@ hai() {
 
   # AI 쿼리 호출
   local response
-  response="$(__hai_query "$input")"
+  _HAI_LAST_RESPONSE=''
+  [[ "${HAI_DEBUG:-0}" == "1" ]] && __hai_spinner_start
+  __hai_query_loop "$input" >/dev/null
   local rc=$?
+  [[ "${HAI_DEBUG:-0}" == "1" ]] && __hai_spinner_stop
+  response="${_HAI_LAST_RESPONSE:-}"
 
   if [[ $rc -ne 0 ]]; then
     printf '\033[31mError: %s\033[0m\n' "$(printf '%s' "$response" | jq -r '.content // "Unknown error"' 2>/dev/null || echo "$response")"
@@ -47,9 +56,10 @@ hai() {
 
   case "$type" in
     text)
-      printf '%s' "$response" | jq -r '.content'
+      printf '%s' "$response" | jq -r '.content' 2>/dev/null
       ;;
     tool_use)
+      # Fallback for backends that still return a single tool call without loop support.
       local tool_name tool_input
       tool_name="$(printf '%s' "$response" | jq -r '.tool.name')"
       tool_input="$(echo "$response" | jq -c '.tool.input')"
@@ -64,10 +74,17 @@ hai() {
       ;;
   esac
 }
+alias hai='noglob __hai_main'
 
 # auto 모드 accept-line 위젯: 입력을 분류 후 라우팅
 __hai_accept_line() {
   local input="$BUFFER"
+
+  # 이미 'hai'로 시작하면 그냥 실행 (이중 래핑 방지)
+  if [[ "$input" == "hai" || "$input" == "hai "* ]]; then
+    zle .accept-line
+    return
+  fi
 
   # shell 모드이거나 빈 입력이면 그대로 실행
   if [[ "$HAI_MODE" == "shell" || -z "$input" ]]; then

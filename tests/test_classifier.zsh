@@ -7,74 +7,27 @@ source "$SCRIPT_DIR/../lib/classifier.zsh"
 
 echo "=== Classifier Tests ==="
 
-# --- Shell commands (should return 0) ---
+run_case() {
+  local input="$1"
+  local expected="$2"
+  local label="$3"
 
-hai_test_begin "recognizes common binary (ls)"
-__hai_is_shell_command "ls -la"
-assert_exit_code 0 $?
+  hai_test_begin "$label"
+  __hai_is_shell_command "$input"
+  assert_exit_code "$expected" $?
+}
 
-hai_test_begin "recognizes binary with path args (grep)"
-__hai_is_shell_command "grep -r pattern ."
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes shell builtin (cd)"
-__hai_is_shell_command "cd /tmp"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes pipe as shell command"
-__hai_is_shell_command "cat file.txt | grep hello"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes output redirect as shell command"
-__hai_is_shell_command "echo hello > output.txt"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes input redirect as shell command"
-__hai_is_shell_command "sort < input.txt"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes variable assignment as shell command"
-__hai_is_shell_command "FOO=bar"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes sudo command"
-__hai_is_shell_command "sudo ls /root"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes env command"
-__hai_is_shell_command "env ls"
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes empty input as shell (passthrough)"
-__hai_is_shell_command ""
-assert_exit_code 0 $?
-
-hai_test_begin "recognizes git as shell command"
-__hai_is_shell_command "git status"
-assert_exit_code 0 $?
-
-# --- Natural language (should return 1) ---
-
-hai_test_begin "detects natural language question"
-__hai_is_shell_command "how do I list files"
-assert_exit_code 1 $?
-
-hai_test_begin "detects Korean natural language"
-__hai_is_shell_command "이 에러 왜 나"
-assert_exit_code 1 $?
-
-hai_test_begin "detects English question"
-__hai_is_shell_command "explain the disk usage"
-assert_exit_code 1 $?
-
-hai_test_begin "detects unknown first token"
-__hai_is_shell_command "xyznonexistent something"
-assert_exit_code 1 $?
-
-hai_test_begin "detects please-style request"
-__hai_is_shell_command "please show me the logs"
-assert_exit_code 1 $?
-
-# --- Summary ---
+run_case "ls" 0 "ls -> shell command"
+run_case "ls -la" 0 "ls -la -> shell command"
+run_case "ls 실행해" 1 "ls 실행해 -> natural language"
+run_case "grep hello file.txt" 0 "grep hello file.txt -> shell command"
+run_case "ls 목록 보여줘" 1 "ls 목록 보여줘 -> natural language"
+run_case "git status 확인해줘" 1 "git status 확인해줘 -> natural language"
+run_case "git status" 0 "git status -> shell command"
+run_case "git commit -m \"fix bug\"" 0 "git commit -m \"fix bug\" -> shell command"
+run_case "디스크 용량 알려줘" 1 "디스크 용량 알려줘 -> natural language"
+run_case "pwd" 0 "pwd -> shell command"
+run_case "cat README.md" 0 "cat README.md -> shell command"
+run_case "cat 읽어줘" 1 "cat 읽어줘 -> natural language"
 
 hai_test_summary

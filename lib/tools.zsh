@@ -4,23 +4,36 @@ __hai_get_tools_json() {
   cat <<'TOOLS'
 [
   {
-    "name": "execute_command",
-    "description": "Execute a shell command. Requires user confirmation.",
-    "input_schema": {
-      "type": "object",
-      "properties": {
-        "command": { "type": "string", "description": "Shell command to execute" }
-      },
-      "required": ["command"]
-    }
-  },
-  {
     "name": "read_file",
     "description": "Read file contents.",
     "input_schema": {
       "type": "object",
       "properties": {
         "path": { "type": "string" }
+      },
+      "required": ["path"]
+    }
+  },
+  {
+    "name": "write_to_file",
+    "description": "Write file contents. Requires user confirmation.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "content": { "type": "string" }
+      },
+      "required": ["path", "content"]
+    }
+  },
+  {
+    "name": "list_files",
+    "description": "List files in a directory.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "recursive": { "type": "boolean", "default": false }
       },
       "required": ["path"]
     }
@@ -48,26 +61,42 @@ __hai_get_openai_tools_json() {
   {
     "type": "function",
     "function": {
-      "name": "execute_command",
-      "description": "Execute a shell command",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "command": { "type": "string", "description": "Shell command to execute" }
-        },
-        "required": ["command"]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
       "name": "read_file",
       "description": "Read file contents",
       "parameters": {
         "type": "object",
         "properties": {
           "path": { "type": "string" }
+        },
+        "required": ["path"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "write_to_file",
+      "description": "Write file contents",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "required": ["path", "content"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_files",
+      "description": "List files in a directory",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "recursive": { "type": "boolean", "default": false }
         },
         "required": ["path"]
       }
@@ -99,9 +128,9 @@ __hai_confirm() {
   local cmd="$1"
   local reply
 
-  print -P "%F{yellow}[hai]%f Execute: %F{cyan}${cmd}%f"
-  print -nP "%F{yellow}[hai]%f Confirm? [y/N] "
-  read -r reply
+  print -P "%F{yellow}[hai]%f Execute: %F{cyan}${cmd}%f" >/dev/tty
+  print -nP "%F{yellow}[hai]%f Confirm? [y/N] " >/dev/tty
+  read -r reply </dev/tty
 
   case "$reply" in
     [yY]|[yY][eE][sS])
@@ -120,15 +149,6 @@ __hai_handle_tool_use() {
   local tool_input="$2"
 
   case "$tool_name" in
-    execute_command)
-      local cmd
-      cmd=$(jq -r '.command' <<< "$tool_input")
-      if __hai_confirm "$cmd"; then
-        eval "$cmd" 2>&1
-      else
-        print "Command cancelled by user."
-      fi
-      ;;
     read_file)
       local target_path
       target_path=$(jq -r '.path' <<< "$tool_input")
@@ -136,6 +156,35 @@ __hai_handle_tool_use() {
         cat "$target_path"
       else
         print "File not found: $target_path"
+      fi
+      ;;
+    write_to_file)
+      local target_path content parent_dir
+      target_path=$(jq -r '.path' <<< "$tool_input")
+      content=$(jq -r '.content' <<< "$tool_input")
+      parent_dir="${target_path:h}"
+      if [[ ! -d "$parent_dir" ]]; then
+        mkdir -p "$parent_dir"
+      fi
+      if __hai_confirm "write $target_path"; then
+        printf '%s' "$content" > "$target_path"
+        print "File written: $target_path"
+      else
+        print "Write cancelled."
+      fi
+      ;;
+    list_files)
+      local target_path recursive
+      target_path=$(jq -r '.path' <<< "$tool_input")
+      recursive=$(jq -r '.recursive // false' <<< "$tool_input")
+      if [[ ! -e "$target_path" ]]; then
+        print "Path not found: $target_path"
+        return
+      fi
+      if [[ "$recursive" == "true" ]]; then
+        find "$target_path" -type f | sort
+      else
+        ls -1 "$target_path"
       fi
       ;;
     edit_file)

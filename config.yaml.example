@@ -1,10 +1,13 @@
 # hai-shell configuration (~/.config/hai/config.yaml)
 
-# AI backend: copilot-api | anthropic | openai | copilot | ollama
-# copilot-api: uses gh auth token + gpt-4.1 (free, unlimited)
-backend: copilot-api
+# AI backend: ollama | anthropic | openai | copilot
+# ollama: local/remote models via Ollama (free, supports tool_calls)
+backend: ollama
 
-# Model name (leave empty for backend default)
+# Ollama base URL (default: http://localhost:11434)
+# ollama_url: http://localhost:11434
+
+# Model name (leave empty for backend default: gemma4:e4b)
 model: ""
 
 # Default mode: auto | shell

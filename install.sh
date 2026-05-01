@@ -59,8 +59,10 @@ setup_config() {
   if [[ ! -f "$HAI_CONFIG_DIR/config.yaml" ]]; then
     cat > "$HAI_CONFIG_DIR/config.yaml" <<'YAML'
 # hai-shell configuration
-# backend: anthropic | openai | copilot | ollama
-backend: anthropic
+# backend: ollama | anthropic | openai | copilot
+backend: ollama
+
+# ollama_url: http://localhost:11434
 
 # model: model name (leave empty for backend default)
 model: ""

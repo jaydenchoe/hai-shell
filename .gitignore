@@ -1,0 +1,4 @@
+_workspace/
+.claude/settings.local.json
+.env
+*.log

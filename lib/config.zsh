@@ -32,6 +32,7 @@ __hai_load_config() {
 
     case "$key" in
       backend)   HAI_BACKEND="$value" ;;
+      ollama_url) HAI_OLLAMA_URL="$value" ;;
       model)     HAI_MODEL="$value" ;;
       mode)      HAI_MODE="$value" ;;
     esac
@@ -44,9 +45,11 @@ __hai_ensure_config_dir() {
   if [[ ! -f "$HAI_CONFIG_DIR/config.yaml" ]]; then
     cat > "$HAI_CONFIG_DIR/config.yaml" <<'YAML'
 # hai-shell configuration
-# backend: anthropic | openai | copilot | ollama
+# backend: ollama | anthropic | openai | copilot
 # leave empty to auto-detect based on available credentials/tools
 backend: ""
+
+# ollama_url: http://localhost:11434
 
 # model: model name (leave empty for backend default)
 model: ""
